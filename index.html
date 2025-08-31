@@ -1,0 +1,642 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RSS Feed Generator</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 40px;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.95;
+        }
+
+        .card {
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+
+        .input-group {
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        input[type="text"],
+        input[type="url"],
+        textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+
+        input[type="text"]:focus,
+        input[type="url"]:focus,
+        textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .checkbox-group input[type="checkbox"] {
+            margin-right: 10px;
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+        }
+
+        .checkbox-group label {
+            margin-bottom: 0;
+            cursor: pointer;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        button {
+            padding: 12px 24px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        button.secondary {
+            background: #6c757d;
+        }
+
+        button.success {
+            background: #28a745;
+        }
+
+        .status {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 8px;
+            display: none;
+        }
+
+        .status.info {
+            background: #e3f2fd;
+            color: #1976d2;
+            border-left: 4px solid #1976d2;
+        }
+
+        .status.success {
+            background: #e8f5e9;
+            color: #2e7d32;
+            border-left: 4px solid #2e7d32;
+        }
+
+        .status.error {
+            background: #ffebee;
+            color: #c62828;
+            border-left: 4px solid #c62828;
+        }
+
+        .preview-section {
+            display: none;
+            margin-top: 30px;
+        }
+
+        .preview-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .preview-header h3 {
+            color: #333;
+        }
+
+        .feed-item {
+            padding: 15px;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            transition: box-shadow 0.3s;
+        }
+
+        .feed-item:hover {
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        .feed-item h4 {
+            color: #667eea;
+            margin-bottom: 8px;
+        }
+
+        .feed-item .date {
+            color: #666;
+            font-size: 14px;
+            margin-bottom: 8px;
+        }
+
+        .feed-item .description {
+            color: #444;
+            line-height: 1.6;
+        }
+
+        .feed-url-display {
+            background: #f5f5f5;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 20px;
+            word-break: break-all;
+            font-family: 'Courier New', monospace;
+        }
+
+        .copy-button {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            margin-left: 10px;
+        }
+
+        .loader {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-left: 10px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .help-text {
+            font-size: 14px;
+            color: #666;
+            margin-top: 5px;
+        }
+
+        @media (max-width: 600px) {
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .card {
+                padding: 20px;
+            }
+            
+            .button-group {
+                flex-direction: column;
+            }
+            
+            button {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🚀 RSS Feed Generator</h1>
+            <p>Generate RSS feeds from any website or existing RSS feed</p>
+        </div>
+
+        <div class="card">
+            <div class="input-group">
+                <label for="url">Website or RSS Feed URL</label>
+                <input type="url" id="url" placeholder="https://example.com or https://example.com/feed.xml">
+                <div class="help-text">Enter a website URL to scrape content or an existing RSS feed URL to parse</div>
+            </div>
+
+            <div class="input-group">
+                <label for="feedTitle">Feed Title</label>
+                <input type="text" id="feedTitle" placeholder="My Custom RSS Feed">
+            </div>
+
+            <div class="input-group">
+                <label for="feedDescription">Feed Description</label>
+                <textarea id="feedDescription" placeholder="Description of your RSS feed"></textarea>
+            </div>
+
+            <div class="checkbox-group">
+                <input type="checkbox" id="useProxy" checked>
+                <label for="useProxy">Use CORS Proxy (required for most external sites)</label>
+            </div>
+
+            <div class="checkbox-group">
+                <input type="checkbox" id="autoDetect" checked>
+                <label for="autoDetect">Auto-detect content type (RSS or HTML)</label>
+            </div>
+
+            <div class="button-group">
+                <button onclick="previewContent()">Preview Content</button>
+                <button onclick="generateFeed()" class="success">Generate RSS Feed</button>
+                <button onclick="clearAll()" class="secondary">Clear All</button>
+            </div>
+
+            <div id="status" class="status"></div>
+
+            <div id="previewSection" class="preview-section">
+                <div class="preview-header">
+                    <h3>Preview</h3>
+                    <button onclick="downloadFeed()" id="downloadBtn" style="display:none;">Download RSS Feed</button>
+                </div>
+                <div id="previewContent"></div>
+                <div id="feedUrl" class="feed-url-display" style="display:none;">
+                    <strong>Feed URL:</strong> <span id="feedUrlText"></span>
+                    <button class="copy-button" onclick="copyFeedUrl()">Copy</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let generatedFeedContent = '';
+        let generatedFeedUrl = '';
+
+        function showStatus(message, type = 'info') {
+            const status = document.getElementById('status');
+            status.className = `status ${type}`;
+            status.textContent = message;
+            status.style.display = 'block';
+            
+            if (type === 'success') {
+                setTimeout(() => {
+                    status.style.display = 'none';
+                }, 5000);
+            }
+        }
+
+        function clearStatus() {
+            document.getElementById('status').style.display = 'none';
+        }
+
+        async function fetchWithProxy(url, useProxy) {
+            if (useProxy) {
+                const proxyUrl = `https://api.allorigins.win/get?url=${encodeURIComponent(url)}`;
+                const response = await fetch(proxyUrl);
+                const data = await response.json();
+                return data.contents;
+            } else {
+                const response = await fetch(url);
+                return await response.text();
+            }
+        }
+
+        function detectContentType(content) {
+            // Check if it's RSS/XML
+            if (content.trim().startsWith('<?xml') || content.includes('<rss') || content.includes('<feed')) {
+                return 'rss';
+            }
+            return 'html';
+        }
+
+        function parseRSSFeed(xmlText) {
+            const parser = new DOMParser();
+            const xmlDoc = parser.parseFromString(xmlText, 'text/xml');
+            
+            const items = [];
+            const itemElements = xmlDoc.querySelectorAll('item, entry');
+            
+            itemElements.forEach(item => {
+                const title = item.querySelector('title')?.textContent || '';
+                const link = item.querySelector('link')?.textContent || item.querySelector('link')?.getAttribute('href') || '';
+                const description = item.querySelector('description, summary, content')?.textContent || '';
+                const pubDate = item.querySelector('pubDate, published, updated')?.textContent || '';
+                
+                items.push({
+                    title: title,
+                    link: link,
+                    description: description.replace(/<[^>]*>/g, '').substring(0, 200) + '...',
+                    pubDate: pubDate ? new Date(pubDate).toLocaleDateString() : 'No date'
+                });
+            });
+            
+            return items;
+        }
+
+        function parseHTMLContent(htmlText, url) {
+            const parser = new DOMParser();
+            const doc = parser.parseFromString(htmlText, 'text/html');
+            
+            const items = [];
+            
+            // Try to find articles, blog posts, or list items
+            const selectors = [
+                'article',
+                '.post',
+                '.entry',
+                '.item',
+                '[role="article"]',
+                '.blog-post',
+                '.news-item',
+                'li.event', // For RevZilla events
+                '.ride-event'
+            ];
+            
+            let elements = [];
+            for (const selector of selectors) {
+                elements = doc.querySelectorAll(selector);
+                if (elements.length > 0) break;
+            }
+            
+            // If no specific elements found, try to find any links with titles
+            if (elements.length === 0) {
+                const links = doc.querySelectorAll('a[href]');
+                links.forEach(link => {
+                    if (link.textContent.trim().length > 10) {
+                        items.push({
+                            title: link.textContent.trim(),
+                            link: new URL(link.getAttribute('href'), url).href,
+                            description: link.getAttribute('title') || link.textContent.trim(),
+                            pubDate: new Date().toLocaleDateString()
+                        });
+                    }
+                });
+                return items.slice(0, 20); // Limit to 20 items
+            }
+            
+            elements.forEach(element => {
+                const titleElement = element.querySelector('h1, h2, h3, h4, a');
+                const linkElement = element.querySelector('a[href]');
+                const descElement = element.querySelector('p, .description, .summary');
+                
+                if (titleElement) {
+                    items.push({
+                        title: titleElement.textContent.trim(),
+                        link: linkElement ? new URL(linkElement.getAttribute('href'), url).href : url,
+                        description: descElement ? descElement.textContent.trim().substring(0, 200) + '...' : '',
+                        pubDate: new Date().toLocaleDateString()
+                    });
+                }
+            });
+            
+            return items;
+        }
+
+        async function previewContent() {
+            const url = document.getElementById('url').value.trim();
+            if (!url) {
+                showStatus('Please enter a URL', 'error');
+                return;
+            }
+            
+            clearStatus();
+            showStatus('Fetching content...');
+            
+            try {
+                const useProxy = document.getElementById('useProxy').checked;
+                const autoDetect = document.getElementById('autoDetect').checked;
+                
+                const content = await fetchWithProxy(url, useProxy);
+                
+                let items = [];
+                if (autoDetect) {
+                    const contentType = detectContentType(content);
+                    if (contentType === 'rss') {
+                        items = parseRSSFeed(content);
+                        showStatus('Detected RSS feed', 'success');
+                    } else {
+                        items = parseHTMLContent(content, url);
+                        showStatus('Detected HTML content', 'success');
+                    }
+                } else {
+                    // Try RSS first, fall back to HTML
+                    try {
+                        items = parseRSSFeed(content);
+                    } catch {
+                        items = parseHTMLContent(content, url);
+                    }
+                }
+                
+                displayPreview(items);
+                
+            } catch (error) {
+                showStatus(`Error: ${error.message}. Try ${useProxy ? 'disabling' : 'enabling'} the CORS proxy.`, 'error');
+                console.error('Preview error:', error);
+            }
+        }
+
+        function displayPreview(items) {
+            const previewSection = document.getElementById('previewSection');
+            const previewContent = document.getElementById('previewContent');
+            
+            if (items.length === 0) {
+                previewContent.innerHTML = '<p>No items found. Try a different URL or disable auto-detect.</p>';
+            } else {
+                previewContent.innerHTML = items.slice(0, 10).map(item => `
+                    <div class="feed-item">
+                        <h4>${item.title}</h4>
+                        <div class="date">${item.pubDate}</div>
+                        <div class="description">${item.description}</div>
+                        ${item.link ? `<a href="${item.link}" target="_blank" style="color: #667eea; text-decoration: none;">Read more →</a>` : ''}
+                    </div>
+                `).join('');
+            }
+            
+            previewSection.style.display = 'block';
+        }
+
+        async function generateFeed() {
+            const url = document.getElementById('url').value.trim();
+            const feedTitle = document.getElementById('feedTitle').value.trim() || 'Generated RSS Feed';
+            const feedDescription = document.getElementById('feedDescription').value.trim() || 'RSS feed generated from ' + url;
+            
+            if (!url) {
+                showStatus('Please enter a URL', 'error');
+                return;
+            }
+            
+            clearStatus();
+            showStatus('Generating RSS feed...');
+            
+            try {
+                const useProxy = document.getElementById('useProxy').checked;
+                const autoDetect = document.getElementById('autoDetect').checked;
+                
+                const content = await fetchWithProxy(url, useProxy);
+                
+                let items = [];
+                if (autoDetect) {
+                    const contentType = detectContentType(content);
+                    if (contentType === 'rss') {
+                        items = parseRSSFeed(content);
+                    } else {
+                        items = parseHTMLContent(content, url);
+                    }
+                } else {
+                    try {
+                        items = parseRSSFeed(content);
+                    } catch {
+                        items = parseHTMLContent(content, url);
+                    }
+                }
+                
+                // Generate RSS XML
+                const rssXml = generateRSSXML(feedTitle, feedDescription, url, items);
+                generatedFeedContent = rssXml;
+                
+                // Create blob URL
+                const blob = new Blob([rssXml], { type: 'application/rss+xml' });
+                generatedFeedUrl = URL.createObjectURL(blob);
+                
+                // Display results
+                displayPreview(items);
+                document.getElementById('downloadBtn').style.display = 'inline-block';
+                document.getElementById('feedUrl').style.display = 'block';
+                document.getElementById('feedUrlText').textContent = generatedFeedUrl;
+                
+                showStatus('RSS feed generated successfully!', 'success');
+                
+            } catch (error) {
+                showStatus(`Error: ${error.message}`, 'error');
+                console.error('Generation error:', error);
+            }
+        }
+
+        function generateRSSXML(title, description, link, items) {
+            const rssItems = items.map(item => `
+        <item>
+            <title><![CDATA[${item.title}]]></title>
+            <link>${item.link}</link>
+            <description><![CDATA[${item.description}]]></description>
+            <pubDate>${new Date(item.pubDate).toUTCString()}</pubDate>
+            <guid>${item.link}</guid>
+        </item>`).join('');
+            
+            return `<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+    <channel>
+        <title><![CDATA[${title}]]></title>
+        <link>${link}</link>
+        <description><![CDATA[${description}]]></description>
+        <language>en-us</language>
+        <lastBuildDate>${new Date().toUTCString()}</lastBuildDate>
+        <generator>RSS Feed Generator</generator>
+        ${rssItems}
+    </channel>
+</rss>`;
+        }
+
+        function downloadFeed() {
+            if (!generatedFeedContent) {
+                showStatus('No feed to download. Generate a feed first.', 'error');
+                return;
+            }
+            
+            const blob = new Blob([generatedFeedContent], { type: 'application/rss+xml' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'feed.xml';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            
+            showStatus('Feed downloaded!', 'success');
+        }
+
+        function copyFeedUrl() {
+            const feedUrlText = document.getElementById('feedUrlText').textContent;
+            navigator.clipboard.writeText(feedUrlText).then(() => {
+                showStatus('Feed URL copied to clipboard!', 'success');
+            }).catch(() => {
+                showStatus('Failed to copy URL', 'error');
+            });
+        }
+
+        function clearAll() {
+            document.getElementById('url').value = '';
+            document.getElementById('feedTitle').value = '';
+            document.getElementById('feedDescription').value = '';
+            document.getElementById('previewSection').style.display = 'none';
+            document.getElementById('feedUrl').style.display = 'none';
+            clearStatus();
+            generatedFeedContent = '';
+            generatedFeedUrl = '';
+        }
+
+        // Add example for RevZilla
+        window.addEventListener('DOMContentLoaded', () => {
+            const urlInput = document.getElementById('url');
+            if (!urlInput.value) {
+                urlInput.placeholder = 'Try: https://www.revzilla.com/common-tread-rides-events';
+            }
+        });
+    </script>
+</body>
+</html>
